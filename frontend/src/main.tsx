@@ -60,83 +60,320 @@ type DiseaseInfo = {
 };
 
 const DISEASES_DATABASE: DiseaseInfo[] = [
+  // CARDIOLOGY
   {
     id: 'cad',
     name: 'Coronary Artery Disease & Atherosclerosis',
     category: 'Cardiology',
-    overview: 'Narrowing or blockage of the coronary arteries usually caused by the buildup of fatty plaques (atheroma), reducing blood and oxygen supply to the heart muscle.',
-    symptoms: ['Chest tightness or pressure (angina)', 'Shortness of breath with exertion', 'Fatigue', 'Radiating pain to left arm or jaw'],
+    overview: 'Narrowing or blockage of the coronary arteries caused by the buildup of fatty plaques (atheroma), reducing oxygen and blood supply to the myocardium.',
+    symptoms: ['Chest tightness or pressure (angina)', 'Shortness of breath on exertion', 'Fatigue', 'Pain radiating to left shoulder, arm, or jaw'],
     biomarkers: ['Apolipoprotein B (Apo B)', 'Cardio hsCRP', 'Lipid Profile (LDL, HDL, Triglycerides)', 'High-Sensitivity Troponin-I'],
-    diet: 'Mediterranean or DASH dietary pattern: rich in vegetables, legumes, whole grains, nuts, and omega-3 fatty acids. Strictly limit saturated fats, trans fats, and excess dietary sodium.',
-    lifestyle: 'Aim for 150+ minutes of moderate aerobic activity weekly. Stop smoking completely, manage psychological stress through mindfulness, and ensure 7-8 hours of restorative sleep.',
-    medicalCare: 'Physician-prescribed lipid-lowering therapy (statins, ezetimibe), antiplatelet therapy (aspirin), blood pressure monitoring, and periodic cardiac stress testing.',
+    diet: 'Strict Mediterranean or DASH dietary pattern: abundant vegetables, legumes, whole grains, nuts, and omega-3 fatty acids. Limit saturated fats, trans fats, and excess dietary sodium.',
+    lifestyle: '150+ minutes of moderate aerobic activity weekly. Zero tobacco use, stress reduction techniques (mindfulness/meditation), and 7-8 hours of quality sleep.',
+    medicalCare: 'Cardiologist-guided lipid lowering (statins, ezetimibe), antiplatelet therapy (aspirin), blood pressure optimization, and periodic stress testing.',
     doctorSpecialty: 'Cardiology'
-  },
-  {
-    id: 'diabetes',
-    name: 'Type 2 Diabetes Mellitus',
-    category: 'Endocrinology',
-    overview: 'A metabolic disorder characterized by high blood glucose levels resulting from insulin resistance combined with progressive beta-cell dysfunction.',
-    symptoms: ['Increased thirst (polydipsia)', 'Frequent nighttime urination', 'Unexplained fatigue', 'Blurred vision', 'Slow-healing skin cuts'],
-    biomarkers: ['HbA1c (Glycated Hemoglobin)', 'Fasting Plasma Glucose', 'Post-Prandial Blood Sugar', 'Urine Microalbumin/Creatinine Ratio'],
-    diet: 'Low-glycemic-index meals with complex carbohydrates, high dietary fiber (30g+/day), lean proteins, and healthy monounsaturated fats. Eliminate refined sugars and sweetened drinks.',
-    lifestyle: 'Post-meal walking (10-15 minutes), progressive resistance exercises 2-3 times per week to enhance muscle insulin sensitivity, and daily foot checks.',
-    medicalCare: 'Regular HbA1c testing every 3-6 months (target < 7% for most adults), adherence to prescribed oral hypoglycemics (metformin, SGLT2i, GLP-1 RA) or insulin, annual retinal exam.',
-    doctorSpecialty: 'General Medicine'
   },
   {
     id: 'hypertension',
     name: 'Essential Hypertension (High Blood Pressure)',
     category: 'Cardiology',
-    overview: 'Persistent elevation of systemic arterial blood pressure (>= 130/80 mmHg), placing chronic mechanical strain on the heart, cerebral arteries, and renal vasculature.',
-    symptoms: ['Frequently asymptomatic ("silent killer")', 'Occasional morning occipital headache', 'Lightheadedness', 'Mild chest discomfort'],
+    overview: 'Chronic, persistent elevation of systemic arterial blood pressure (>= 130/80 mmHg), placing long-term mechanical strain on the heart, cerebral vessels, and kidneys.',
+    symptoms: ['Frequently asymptomatic ("silent killer")', 'Occasional morning occipital headache', 'Lightheadedness', 'Mild visual haziness'],
     biomarkers: ['Systolic & Diastolic BP Readings', 'Serum Creatinine & eGFR', 'Serum Electrolytes (Sodium, Potassium)', 'Lipid Profile'],
-    diet: 'Strict DASH diet: sodium intake below 2,000 mg/day (ideally < 1,500 mg), abundance of potassium-rich foods (bananas, spinach, sweet potatoes), and minimal alcohol intake.',
-    lifestyle: 'Regular daily cardiovascular exercise (brisk walking, cycling, swimming), weight loss if BMI > 25, structured breathing exercises, and avoiding stimulants.',
-    medicalCare: 'Home blood pressure monitoring morning and evening; clinician-guided antihypertensive medication (ACE inhibitors, ARBs, CCBs, thiazide diuretics) taken consistently.',
+    diet: 'DASH diet: sodium below 1,500-2,000 mg/day, high dietary potassium (spinach, bananas, sweet potatoes), rich in magnesium, and zero or minimal alcohol.',
+    lifestyle: 'Daily brisk walking or cycling, weight reduction if BMI > 25, structured breathing exercises, and eliminating caffeinated stimulants before sleep.',
+    medicalCare: 'Morning and evening home BP logging; consistent clinician-guided antihypertensives (ACE inhibitors, ARBs, calcium channel blockers, thiazides).',
     doctorSpecialty: 'Cardiology'
+  },
+  {
+    id: 'heart_failure',
+    name: 'Congestive Heart Failure (CHF)',
+    category: 'Cardiology',
+    overview: 'Complex clinical syndrome where the heart cannot pump sufficient blood to meet the metabolic demands of peripheral tissues, or can do so only at elevated filling pressures.',
+    symptoms: ['Shortness of breath lying flat (orthopnea)', 'Swelling in ankles and lower legs (edema)', 'Sudden nocturnal breathlessness (PND)', 'Persistent cough with frothy sputum'],
+    biomarkers: ['NT-proBNP / BNP (B-type Natriuretic Peptide)', 'Echocardiogram (Ejection Fraction - EF)', 'Serum Electrolytes', 'Serum Creatinine'],
+    diet: 'Strict sodium restriction (< 1,500 mg/day) and daily fluid intake monitoring (typically 1.5 - 2.0 liters/day depending on clinical advice).',
+    lifestyle: 'Daily morning weight checks (notify doctor if weight increases by > 2-3 lbs overnight), light walking within tolerance, elevation of legs when sitting.',
+    medicalCare: 'Guideline-directed medical therapy (ARNI/ACEi, beta-blockers, MRA, SGLT2 inhibitors), loop diuretics (furosemide/torsemide), regular echocardiograms.',
+    doctorSpecialty: 'Cardiology'
+  },
+  {
+    id: 'afib',
+    name: 'Atrial Fibrillation (A-Fib) & Arrhythmias',
+    category: 'Cardiology',
+    overview: 'Rapid, disorganized electrical signals in the upper chambers of the heart (atria), causing an irregular, often abnormally fast heartbeat and increasing stroke risk.',
+    symptoms: ['Heart palpitations (fluttering or racing)', 'Fatigue and exercise intolerance', 'Lightheadedness or near-fainting', 'Mild chest discomfort'],
+    biomarkers: ['12-Lead Electrocardiogram (ECG / EKG)', 'Holter / Cardiac Event Monitoring', 'Echocardiogram', 'Thyroid Stimulating Hormone (TSH)'],
+    diet: 'Avoid binge alcohol consumption ("holiday heart"), moderate or eliminate energy drinks and high caffeine, maintain balanced potassium and magnesium intake.',
+    lifestyle: 'Manage sleep apnea (a major trigger for A-Fib), treat chronic stress, engage in light-to-moderate physical activity, and avoid sudden extreme physical exhaustion.',
+    medicalCare: 'Stroke risk stratification (CHA2DS2-VASc score); prescription anticoagulation (NOACs/DOACs: apixaban, rivaroxaban), rate control (beta-blockers) or rhythm control therapy.',
+    doctorSpecialty: 'Cardiology'
+  },
+  {
+    id: 'dyslipidemia',
+    name: 'Hypercholesterolemia & Dyslipidemia',
+    category: 'Cardiology',
+    overview: 'Abnormal concentrations of circulating lipids in the blood, particularly high LDL-C, high triglycerides, and low HDL-C, accelerating arterial plaque formation.',
+    symptoms: ['Silent and asymptomatic until an arterial vascular event occurs', 'Rarely tendon xanthomas or corneal arcus in severe familial types'],
+    biomarkers: ['Lipid Panel (Total Cholesterol, LDL-C, HDL-C, Triglycerides)', 'Apolipoprotein B (Apo B)', 'Lipoprotein(a) [Lp(a)]', 'hsCRP'],
+    diet: 'Eliminate trans fats, replace saturated fats with monounsaturated and polyunsaturated fats (avocado, olive oil, walnuts), consume 10g+ soluble fiber daily (oats, psyllium).',
+    lifestyle: 'Aerobic exercise 30 minutes 5 days a week, smoking cessation (which directly raises protective HDL), and achieving a healthy abdominal waist circumference.',
+    medicalCare: 'Clinician-directed statin therapy (atorvastatin, rosuvastatin), ezetimibe, PCSK9 inhibitors if refractory, and fasting lipid panel re-checks every 3-6 months.',
+    doctorSpecialty: 'Cardiology'
+  },
+  {
+    id: 'pad',
+    name: 'Peripheral Artery Disease (PAD)',
+    category: 'Cardiology',
+    overview: 'Atherosclerotic narrowing of peripheral arteries, most commonly in the lower extremities, causing compromised blood flow during muscle contraction.',
+    symptoms: ['Painful cramping in calves or thighs while walking that subsides with rest (claudication)', 'Coldness in lower leg or foot', 'Slow toenail growth', 'Weak pulse in legs'],
+    biomarkers: ['Ankle-Brachial Index (ABI)', 'Arterial Doppler Ultrasound', 'Lipid Profile', 'HbA1c & Fasting Glucose'],
+    diet: 'Cardiovascular heart-healthy diet low in saturated fats and refined sugars, with adequate hydration to support peripheral perfusion.',
+    lifestyle: 'Structured, supervised walking therapy (walk until claudication onset, rest, repeat for 30-45 minutes), zero smoking, and meticulous daily foot inspection.',
+    medicalCare: 'Antiplatelet therapy (aspirin or clopidogrel), high-intensity statin, cilostazol for claudication relief, and vascular surgical evaluation if limb-threatening.',
+    doctorSpecialty: 'Cardiology'
+  },
+
+  // ENDOCRINOLOGY
+  {
+    id: 'diabetes',
+    name: 'Type 2 Diabetes Mellitus',
+    category: 'Endocrinology',
+    overview: 'A metabolic disorder characterized by persistent hyperglycemia resulting from peripheral insulin resistance combined with progressive pancreatic beta-cell secretory failure.',
+    symptoms: ['Increased thirst (polydipsia)', 'Frequent urination (polyuria)', 'Unexplained fatigue', 'Blurred vision', 'Slow-healing cuts', 'Tingling in hands/feet'],
+    biomarkers: ['HbA1c (Glycated Hemoglobin)', 'Fasting Plasma Glucose', 'Post-Prandial Glucose', 'Urine Microalbumin/Creatinine Ratio (uACR)'],
+    diet: 'Low-glycemic index meals with complex carbohydrates, abundant dietary fiber (35g+/day), lean proteins, and healthy monounsaturated fats. Avoid refined sugars and sodas.',
+    lifestyle: 'Post-meal brisk walking (10-15 minutes), progressive resistance training 2-3 times per week, maintaining healthy body weight, and daily protective foot inspection.',
+    medicalCare: 'Regular HbA1c testing every 3-6 months (target < 7% for most adults), adherence to prescribed oral agents (metformin, SGLT2i, GLP-1 RA) or insulin, annual retinal and renal exams.',
+    doctorSpecialty: 'General Medicine'
+  },
+  {
+    id: 'diabetes_t1',
+    name: 'Type 1 Diabetes Mellitus',
+    category: 'Endocrinology',
+    overview: 'An autoimmune condition wherein the immune system destroys insulin-producing beta cells in the islets of Langerhans, resulting in absolute insulin deficiency.',
+    symptoms: ['Rapid unexplained weight loss', 'Severe unquenchable thirst', 'Extreme exhaustion', 'Frequent urination', 'Ketone breath (fruity odor)', 'Nausea'],
+    biomarkers: ['Fasting Blood Glucose', 'HbA1c', 'C-Peptide Levels (depleted)', 'Autoantibodies (Anti-GAD65, IA-2A, ZnT8A)', 'Urine/Blood Ketones'],
+    diet: 'Precise carbohydrate counting matched to insulin dosing, balanced meals with consistent protein and healthy fats, avoiding unmonitored fasting.',
+    lifestyle: 'Continuous Glucose Monitoring (CGM) surveillance, carrying emergency fast-acting glucose tablets at all times, planned physical exercise adjustments.',
+    medicalCare: 'Life-long basal-bolus subcutaneous insulin replacement (injections or automated insulin pump), glucagon emergency kit, regular quarterly endocrinologist reviews.',
+    doctorSpecialty: 'General Medicine'
+  },
+  {
+    id: 'prediabetes',
+    name: 'Prediabetes & Metabolic Syndrome',
+    category: 'Endocrinology',
+    overview: 'Blood glucose levels that are elevated above normal (HbA1c 5.7%-6.4%) but not yet meeting the diagnostic threshold for diabetes, coupled with central obesity and insulin resistance.',
+    symptoms: ['Usually asymptomatic', 'Darkened velvety skin on neck/armpits (acanthosis nigricans)', 'Energy crashes after carb-heavy meals'],
+    biomarkers: ['Fasting Glucose (100-125 mg/dL)', 'HbA1c (5.7% - 6.4%)', 'Fasting Insulin (HOMA-IR)', 'Triglyceride-to-HDL Ratio'],
+    diet: 'Strict reduction of high-glycemic carbohydrates and added sugars. Emphasize whole vegetables, legumes, seeds, nuts, and clean lean proteins.',
+    lifestyle: 'The Diabetes Prevention Program (DPP) demonstrates that losing 5-7% of initial body weight and doing 150 mins/week of exercise reduces diabetes progression risk by 58%.',
+    medicalCare: 'Annual fasting glucose and HbA1c screening; physician-prescribed metformin in high-risk individuals; aggressive management of accompanying blood pressure and lipids.',
+    doctorSpecialty: 'General Medicine'
   },
   {
     id: 'hypothyroid',
     name: 'Hypothyroidism (Underactive Thyroid)',
     category: 'Endocrinology',
-    overview: 'Inadequate production of thyroid hormones (T3 and T4) by the thyroid gland, leading to a generalized deceleration of basal metabolic rate and cellular functions.',
-    symptoms: ['Persistent sluggishness & chronic fatigue', 'Unexplained weight gain', 'Extreme cold intolerance', 'Dry brittle hair and skin', 'Constipation', 'Depressive mood'],
-    biomarkers: ['TSH (Thyroid Stimulating Hormone)', 'Free T4 (Thyroxine)', 'Free T3', 'Anti-TPO Antibodies (Hashimoto screening)'],
-    diet: 'Nutrient-dense whole-food diet containing sufficient dietary selenium (Brazil nuts, eggs), zinc, and adequate iodine. Avoid excessive raw goitrogens (uncooked kale/soy) around medication times.',
-    lifestyle: 'Gentle, consistent movement routines, keeping the body warm, stress moderation, and structured circadian sleep schedules to manage fatigue.',
-    medicalCare: 'Daily synthetic thyroid hormone replacement (Levothyroxine) taken strictly on an empty stomach with plain water, 30-60 minutes before breakfast; TSH monitoring every 6-12 weeks.',
+    overview: 'Inadequate production of thyroid hormones (T3 and T4) by the thyroid gland, resulting in a systemic slowdown of basal metabolism and cellular energy production.',
+    symptoms: ['Chronic fatigue and lethargy', 'Unexplained weight gain', 'Extreme cold sensitivity', 'Dry skin and brittle hair', 'Constipation', 'Depressed mood'],
+    biomarkers: ['TSH (Thyroid Stimulating Hormone - elevated)', 'Free T4 (depleted)', 'Free T3', 'Anti-TPO Antibodies (Hashimoto autoimmune screening)'],
+    diet: 'Nutrient-rich whole-food diet supplying adequate selenium (Brazil nuts, sunflower seeds), zinc, and adequate iodine. Avoid raw goitrogenic vegetables close to medication time.',
+    lifestyle: 'Structured circadian sleep schedule, gentle progressive cardio and strength exercises to combat metabolic slowdown, keeping living spaces warmly regulated.',
+    medicalCare: 'Daily synthetic thyroid hormone (Levothyroxine) taken strictly on an empty stomach with plain water 30-60 minutes before breakfast; TSH surveillance every 6-12 weeks until stable.',
     doctorSpecialty: 'General Medicine'
   },
+  {
+    id: 'hyperthyroid',
+    name: 'Hyperthyroidism & Graves\' Disease',
+    category: 'Endocrinology',
+    overview: 'Excessive synthesis and secretion of thyroid hormones by the thyroid gland, accelerating metabolic rate and placing excess stress on the cardiac system.',
+    symptoms: ['Unintentional rapid weight loss', 'Heat intolerance and profuse sweating', 'Hand tremors and nervousness', 'Rapid or irregular heart rate (tachycardia)', 'Bulging eyes (Graves ophthalmopathy)'],
+    biomarkers: ['TSH (suppressed < 0.01)', 'Free T4 & Free T3 (elevated)', 'TRAb (TSH Receptor Antibodies)', 'Thyroid Ultrasound with Doppler'],
+    diet: 'Calorically adequate diet to halt muscle wasting, adequate calcium and Vitamin D to prevent thyroid-induced bone loss; avoid high-iodine foods (seaweed, kelp, iodized supplements).',
+    lifestyle: 'Strict avoidance of stimulants (caffeine, pre-workout formulas), stress reduction techniques to prevent sympathetic storm, protective eye care if ophthalmopathy present.',
+    medicalCare: 'Antithyroid medications (Methimazole, Propylthiouracil), beta-blockers (propranolol) for symptom control, radioactive iodine ablation or thyroidectomy if indicated.',
+    doctorSpecialty: 'General Medicine'
+  },
+  {
+    id: 'pcos',
+    name: 'Polycystic Ovary Syndrome (PCOS)',
+    category: 'Endocrinology',
+    overview: 'A common female endocrine condition characterized by ovulatory dysfunction, clinical or biochemical hyperandrogenism, and multi-follicular ovarian morphology.',
+    symptoms: ['Irregular or absent menstrual cycles', 'Hirsutism (excess facial/body hair)', 'Persistent hormonal cystic acne', 'Male-pattern scalp hair thinning', 'Difficulty conceiving'],
+    biomarkers: ['Total & Free Testosterone', 'DHEA-Sulfate', 'LH to FSH Ratio', 'Fasting Insulin & Glucose (HOMA-IR)', 'Pelvic Ultrasound'],
+    diet: 'Anti-inflammatory low-glycemic dietary approach to address underlying hyperinsulinemia; high fiber, lean proteins, healthy fats, and minimal processed dairy.',
+    lifestyle: 'Regular resistance training to improve peripheral insulin sensitivity, stress management to balance cortisol, and maintaining a healthy sleep schedule.',
+    medicalCare: 'Gynecological or endocrine consultation: combined oral contraceptives, inositol supplements, metformin for insulin resistance, spironolactone for anti-androgen effects.',
+    doctorSpecialty: 'General Medicine'
+  },
+  {
+    id: 'obesity',
+    name: 'Metabolic Obesity & Adiposity-Based Chronic Disease',
+    category: 'Endocrinology',
+    overview: 'A chronic, progressive relapsing neurobehavioral and metabolic disease characterized by abnormal or excessive adiposity impairing health and increasing risk of cardiometabolic complications.',
+    symptoms: ['Excess body fat accumulation (BMI >= 30, increased waist circumference)', 'Shortness of breath on mild exertion', 'Joint pain in knees and lower back', 'Daytime sleepiness'],
+    biomarkers: ['Body Mass Index (BMI) & Body Fat Percentage', 'Lipid Panel', 'Fasting Blood Glucose & HbA1c', 'High-Sensitivity CRP', 'Liver Enzymes'],
+    diet: 'Sustained, nutrient-dense caloric deficit prioritizing whole foods, high protein (1.2-1.6g/kg) to preserve lean muscle mass, high soluble fiber, and elimination of ultra-processed food.',
+    lifestyle: 'Daily progressive step targets (7,000-10,000 steps), structured progressive resistance training 3x/week, cognitive behavioral strategies for emotional eating, 7-8 hours sleep.',
+    medicalCare: 'Comprehensive metabolic evaluation; FDA-approved anti-obesity medications (GLP-1/GIP receptor agonists: semaglutide, tirzepatide) or bariatric metabolic surgery under clinical care.',
+    doctorSpecialty: 'General Medicine'
+  },
+
+  // HEMATOLOGY
   {
     id: 'anemia',
     name: 'Iron Deficiency Anemia',
     category: 'Hematology',
-    overview: 'Depletion of total body iron stores leading to impaired hemoglobin synthesis, reduced oxygen-carrying capacity of circulating red blood cells, and tissue hypoxia.',
-    symptoms: ['Pallor (pale skin, conjunctiva, gums)', 'Weakness and shortness of breath upon climbing stairs', 'Cold extremities', 'Brittle spoon-shaped nails', 'Headaches'],
-    biomarkers: ['Complete Blood Count (CBC - Hb, RBC, MCV, MCH)', 'Serum Ferritin', 'Total Iron Binding Capacity (TIBC)', 'Transferrin Saturation'],
-    diet: 'Incorporate heme-iron sources (lean poultry, fish) or non-heme iron (lentils, chickpeas, fortified grains, spinach) paired with Vitamin C (citrus, bell peppers) to maximize absorption. Avoid tea/coffee with meals.',
-    lifestyle: 'Pace daily physical tasks to avoid sudden exhaustion, allow extra recovery time, and identify any underlying occult blood loss (gastrointestinal or heavy menstrual cycles).',
-    medicalCare: 'Oral elemental iron supplementation (ferrous sulfate/fumarate/bisglycinate) taken as prescribed, often on alternate days to reduce GI side effects; follow-up CBC in 8-12 weeks.',
+    overview: 'Depletion of functional body iron stores leading to impaired synthesis of hemoglobin, resulting in reduced oxygen-carrying capacity of red blood cells and tissue hypoxia.',
+    symptoms: ['Noticeable pallor (pale inner eyelids, skin, nailbeds)', 'Severe fatigue and weakness', 'Shortness of breath with minimal exertion', 'Brittle spoon-shaped nails', 'Cold hands and feet'],
+    biomarkers: ['Complete Blood Count (CBC - Low Hemoglobin, Low MCV, Low MCH)', 'Serum Ferritin (< 30 ng/mL indicates depletion)', 'Total Iron Binding Capacity (TIBC - high)', 'Serum Iron'],
+    diet: 'Consume heme-iron foods (poultry, fish, lean meat) or non-heme iron (lentils, beans, spinach, fortified cereals) paired with Vitamin C (citrus, peppers) to enhance absorption. Avoid tea/coffee with meals.',
+    lifestyle: 'Pace daily activities to conserve energy, avoid sudden intense physical exertion until hemoglobin stabilizes, investigate and resolve underlying cause of blood loss.',
+    medicalCare: 'Oral elemental iron therapy (ferrous sulfate/fumarate/bisglycinate) taken as directed, often on alternate days to reduce GI side effects; follow-up CBC in 8-12 weeks.',
     doctorSpecialty: 'General Medicine'
   },
+  {
+    id: 'b12_anemia',
+    name: 'Vitamin B12 & Folate Deficiency Anemia (Megaloblastic)',
+    category: 'Hematology',
+    overview: 'Anemia caused by impaired DNA synthesis in hematopoietic precursors due to deficient Vitamin B12 (cobalamin) or folate, producing abnormally large, fragile red blood cells (macrocytosis).',
+    symptoms: ['Numbness or "pins and needles" in hands and feet (peripheral neuropathy)', 'Balance issues and unsteady gait', 'Smooth, tender red tongue (glossitis)', 'Memory fog and irritability'],
+    biomarkers: ['CBC (Elevated MCV > 100 fL, Low Hemoglobin)', 'Serum Vitamin B12 Level (< 200 pg/mL)', 'Serum Folate Level', 'Methylmalonic Acid (MMA) & Homocysteine (elevated)'],
+    diet: 'B12-rich foods (eggs, fortified dairy, nutritional yeast, fish, poultry). Strict vegans must consume fortified foods or daily cobalamin supplements.',
+    lifestyle: 'Safety precautions to prevent falls if neuropathy/balance is impaired; avoid excessive alcohol consumption, which directly interferes with folate and B12 absorption.',
+    medicalCare: 'Intramuscular hydroxocobalamin/cyanocobalamin injections or high-dose oral supplementation; investigation for pernicious anemia (intrinsic factor autoantibodies).',
+    doctorSpecialty: 'General Medicine'
+  },
+  {
+    id: 'thalassemia',
+    name: 'Thalassemia Minor & Hemoglobinopathies',
+    category: 'Hematology',
+    overview: 'Inherited genetic blood disorders characterized by reduced or absent synthesis of either the alpha or beta globin chains of adult hemoglobin, producing microcytic red blood cells.',
+    symptoms: ['Mild asymptomatic anemia (in Thalassemia Minor/Trait)', 'Mild fatigue', 'Pale complexion', 'Enlarged spleen in moderate variants'],
+    biomarkers: ['Hemoglobin Electrophoresis (Elevated HbA2 > 3.5% in Beta-Thal Minor)', 'CBC (Microcytosis MCV < 75 with normal/high RBC count)', 'Serum Ferritin (normal/high, distinguishing from iron deficiency)'],
+    diet: 'Balanced nutritious diet; IMPORTANT: Avoid unnecessary iron supplements unless iron deficiency is confirmed by ferritin testing, as thalassemia patients risk iron overload.',
+    lifestyle: 'Genetic counseling prior to family planning; maintain routine healthy activity and stay hydrated during illnesses.',
+    medicalCare: 'Hematologist consultation; regular monitoring of blood counts; avoidance of iron toxicity; folic acid supplementation as advised by clinician.',
+    doctorSpecialty: 'General Medicine'
+  },
+  {
+    id: 'dvt',
+    name: 'Deep Vein Thrombosis (DVT) & Venous Thromboembolism',
+    category: 'Hematology',
+    overview: 'Formation of an abnormal blood clot (thrombus) within a deep vein, most commonly in the calf or thigh, carrying the dangerous risk of embolization to the lungs (pulmonary embolism).',
+    symptoms: ['Unilateral leg swelling and tightness', 'Deep calf tenderness or cramping pain', 'Warmth and localized erythema (redness) over the vein', 'Pain worsens when bending foot upwards'],
+    biomarkers: ['Venous Duplex Compression Ultrasound', 'Plasma D-Dimer Test (high sensitivity, negative predictive value)', 'Coagulation Profile (PT/INR, aPTT)'],
+    diet: 'Ensure optimal daily hydration; maintain consistent Vitamin K intake if taking warfarin (not required for modern direct oral anticoagulants).',
+    lifestyle: 'Avoid prolonged immobility: take walking breaks every 1-2 hours on long flights or car trips; perform ankle-pump exercises; wear graduated medical compression stockings.',
+    medicalCare: 'Immediate medical evaluation; therapeutic anticoagulation (DOACs: rivaroxaban, apixaban, or enoxaparin heparin bridge) for 3-6+ months; screening for thrombophilia.',
+    doctorSpecialty: 'General Medicine'
+  },
+  {
+    id: 'thrombocytopenia',
+    name: 'Immune Thrombocytopenia (ITP) & Low Platelets',
+    category: 'Hematology',
+    overview: 'An autoimmune condition wherein antibodies target and destroy circulating platelets, resulting in subnormal platelet counts and impaired blood clotting ability.',
+    symptoms: ['Easy or unexplained bruising (purpura)', 'Pinpoint reddish-purple spots on lower legs (petechiae)', 'Frequent spontaneous nosebleeds (epistaxis)', 'Bleeding gums with tooth brushing'],
+    biomarkers: ['Complete Blood Count (Platelet count < 100,000 /uL)', 'Peripheral Blood Smear', 'Coagulation Profile', 'Viral Screening (Hepatitis C, HIV, H. pylori)'],
+    diet: 'Balanced, gentle diet avoiding rough hard foods that could abrade oral mucosa; avoid alcohol which can impair bone marrow thrombopoiesis.',
+    lifestyle: 'Avoid contact sports and activities carrying head trauma or laceration risk; use a soft-bristle toothbrush; avoid over-the-counter NSAIDs (aspirin, ibuprofen) which impair platelet function.',
+    medicalCare: 'Hematology management: observation if platelets > 30,000 without bleeding; corticosteroids, IVIG, or thrombopoietin receptor agonists (TPO-RAs) for severe bleeding risk.',
+    doctorSpecialty: 'General Medicine'
+  },
+
+  // GASTROENTEROLOGY
   {
     id: 'nafld',
     name: 'Metabolic Dysfunction-Associated Steatotic Liver (MASLD / NAFLD)',
     category: 'Gastroenterology',
-    overview: 'Pathological buildup of triglyceride droplets within hepatocytes (steatosis) in individuals without significant alcohol consumption, tightly linked to obesity and metabolic syndrome.',
-    symptoms: ['Often asymptomatic', 'Vague upper right quadrant abdominal fullness or ache', 'Fatigue', 'Insulin resistance signs'],
-    biomarkers: ['Liver Function Tests (SGPT/ALT, SGOT/AST, GGT)', 'Lipid Profile', 'Fasting Blood Sugar', 'Abdominal Ultrasound / FibroScan'],
-    diet: 'Eliminate high-fructose corn syrup, commercial sodas, sweetened juices, and ultra-processed baked goods. Emphasize extra-virgin olive oil, cruciferous vegetables, green tea, and high fiber.',
-    lifestyle: 'Targeting a 7-10% gradual reduction in body weight has been clinically proven to reverse hepatic steatosis and reduce liver inflammation. Minimum 30 mins brisk walking daily.',
-    medicalCare: 'Routine hepatology evaluation, liver enzyme surveillance every 6 months, cardiovascular risk optimization, and avoidance of hepatotoxic substances or unverified herbal supplements.',
+    overview: 'Pathological buildup of triglyceride droplets within hepatocytes (steatosis) without excessive alcohol consumption, tightly linked to visceral adiposity and insulin resistance.',
+    symptoms: ['Predominantly asymptomatic', 'Vague upper right quadrant abdominal fullness or dull ache', 'General fatigue and lethargy'],
+    biomarkers: ['Liver Function Tests (SGPT/ALT, SGOT/AST, GGT)', 'FIB-4 Index / FibroScan (transient elastography)', 'Lipid Profile', 'Fasting Blood Glucose'],
+    diet: 'Strictly avoid high-fructose corn syrup, sugary sodas, and ultra-processed baked goods. Adopt a Mediterranean diet rich in extra virgin olive oil, green tea, cruciferous greens, and legumes.',
+    lifestyle: 'A 7-10% sustained reduction in body weight has been clinically proven to resolve hepatic steatosis and reduce fibrosis. 30 minutes of aerobic exercise daily.',
+    medicalCare: 'Gastroenterology/Hepatology evaluation; monitoring liver enzymes every 6 months; cardiovascular risk factor optimization; avoidance of unverified herbal liver detox supplements.',
     doctorSpecialty: 'General Medicine'
   },
+  {
+    id: 'gerd',
+    name: 'Gastroesophageal Reflux Disease (GERD) & Acid Reflux',
+    category: 'Gastroenterology',
+    overview: 'Chronic mucosal damage caused by retrograde flow of acidic gastric contents across an incompetent lower esophageal sphincter (LES) into the esophagus.',
+    symptoms: ['Burning sensation in the center of the chest (heartburn)', 'Acid regurgitation into throat', 'Difficulty swallowing (dysphagia)', 'Chronic dry cough or morning hoarseness'],
+    biomarkers: ['Upper Gastrointestinal Endoscopy (EGD)', '24-Hour Ambulatory Esophageal pH/Impedance Study', 'Barium Swallow Radiography'],
+    diet: 'Eat smaller, frequent meals. Avoid trigger foods: high-fat fried items, peppermint, chocolate, citrus, tomatoes, garlic, onions, and carbonated beverages.',
+    lifestyle: 'Elevate the head of the bed by 6 inches (using bed risers, not just pillows); refrain from lying down for at least 3 hours after eating; maintain a healthy weight.',
+    medicalCare: 'Medical therapy with Proton Pump Inhibitors (omeprazole, pantoprazole) or H2 blockers; surveillance endoscopy if Barrett\'s esophagus is suspected.',
+    doctorSpecialty: 'General Medicine'
+  },
+  {
+    id: 'ibs',
+    name: 'Irritable Bowel Syndrome (IBS)',
+    category: 'Gastroenterology',
+    overview: 'A common disorder of gut-brain interaction (DGBI) characterized by recurrent abdominal pain associated with defecation or a change in bowel habits (diarrhea, constipation, or alternating).',
+    symptoms: ['Cramping abdominal pain relieved after bowel movements', 'Excessive bloating and gas', 'Diarrhea (IBS-D), constipation (IBS-C), or mixed (IBS-M)', 'Sensation of incomplete evacuation'],
+    biomarkers: ['Fecal Calprotectin (to rule out Inflammatory Bowel Disease)', 'Celiac Serology (tTG-IgA)', 'Complete Blood Count (rule out anemia)', 'Stool routine and occult blood'],
+    diet: 'Structured Low-FODMAP diet under dietitian supervision: temporary elimination and systematic reintroduction of fermentable oligosaccharides, disaccharides, monosaccharides, and polyols.',
+    lifestyle: 'Gut-directed hypnotherapy or cognitive behavioral therapy (CBT), regular physical activity, stress management, and adequate soluble fiber (psyllium husk).',
+    medicalCare: 'Gastroenterologist guidance: antispasmodics for pain, peppermint oil capsules, targeted prokinetics or laxatives (polyethylene glycol) for IBS-C, or rifaximin/loperamide for IBS-D.',
+    doctorSpecialty: 'General Medicine'
+  },
+  {
+    id: 'ibd',
+    name: 'Inflammatory Bowel Disease (Crohn\'s & Ulcerative Colitis)',
+    category: 'Gastroenterology',
+    overview: 'Chronic autoimmune inflammatory conditions of the gastrointestinal tract: Crohn\'s disease affects any segment transmurally; Ulcerative Colitis affects the colonic mucosa continuously.',
+    symptoms: ['Chronic bloody diarrhea with mucus', 'Severe abdominal cramping', 'Unintentional weight loss and malabsorption', 'Low-grade fever and joint aches', 'Urgent bowel movements'],
+    biomarkers: ['Fecal Calprotectin (elevated inflammatory marker)', 'Colonoscopy with mucosal biopsies', 'C-Reactive Protein (CRP) & ESR', 'CBC (anemia screening)'],
+    diet: 'High-calorie, easily digestible meals during flares (low residue); avoidance of personal trigger foods; meeting micronutrient targets (calcium, iron, Vitamin D).',
+    lifestyle: 'Stress mitigation (stress triggers flares), smoking cessation (crucial in Crohn\'s disease), joining patient support groups, and maintaining adequate hydration during diarrhea.',
+    medicalCare: 'Specialist gastroenterology care: 5-ASAs (mesalamine), corticosteroids for acute flares, immunomodulators (azathioprine), or biologic therapies (anti-TNF, anti-integrin agents).',
+    doctorSpecialty: 'General Medicine'
+  },
+  {
+    id: 'peptic_ulcer',
+    name: 'Peptic Ulcer Disease & H. Pylori Gastritis',
+    category: 'Gastroenterology',
+    overview: 'Focal mucosal defect in the stomach (gastric ulcer) or first part of small intestine (duodenal ulcer), most commonly caused by Helicobacter pylori bacterial infection or NSAID use.',
+    symptoms: ['Burning epigastric pain typically between meals or at night', 'Temporary relief with antacids or food', 'Early satiety and bloating', 'Nausea and dark tarry stools if bleeding'],
+    biomarkers: ['H. Pylori Stool Antigen Test or Urea Breath Test', 'Esophagogastroduodenoscopy (EGD) with biopsy', 'Fecal Occult Blood Test', 'Complete Blood Count'],
+    diet: 'Eat regular, moderate meals; avoid smoking, alcohol, and excessive caffeine which stimulate acid secretion and irritate the gastric lining.',
+    lifestyle: 'Strict avoidance of nonsteroidal anti-inflammatory drugs (NSAIDs like ibuprofen, naproxen, aspirin); manage psychological stress.',
+    medicalCare: 'Quadruple or triple antibiotic eradication therapy for H. pylori (e.g., PPI + clarithromycin + amoxicillin/metronidazole); PPI therapy for 4-8 weeks to allow mucosal healing.',
+    doctorSpecialty: 'General Medicine'
+  },
+  {
+    id: 'gallstones',
+    name: 'Gallstone Disease (Cholelithiasis & Biliary Colic)',
+    category: 'Gastroenterology',
+    overview: 'Hardened deposits of digestive fluid (cholesterol or bilirubin stones) that form in the gallbladder, causing episodic biliary duct obstruction and severe upper abdominal pain.',
+    symptoms: ['Sudden, intensifying pain in the upper right quadrant or epigastrium (biliary colic)', 'Pain radiating to right shoulder blade or back', 'Nausea and vomiting following fatty meals'],
+    biomarkers: ['Abdominal Ultrasound (gold standard for stones)', 'Liver Function Tests (Bilirubin, Alkaline Phosphatase, ALT)', 'Serum Amylase & Lipase (rule out pancreatitis)'],
+    diet: 'Low-fat, high-fiber dietary pattern; avoid large, greasy, fried meals that trigger vigorous gallbladder contractions and stone impaction.',
+    lifestyle: 'Avoid rapid, extreme weight loss (which promotes stone formation by increasing biliary cholesterol saturation); maintain regular physical activity.',
+    medicalCare: 'Gastroenterologist or surgical consultation: elective laparoscopic cholecystectomy for symptomatic stones; emergency care if fever/jaundice (cholecystitis/cholangitis) develops.',
+    doctorSpecialty: 'General Medicine'
+  },
+  {
+    id: 'celiac',
+    name: 'Celiac Disease & Gluten-Sensitive Enteropathy',
+    category: 'Gastroenterology',
+    overview: 'An immune-mediated systemic disorder triggered by dietary gluten ingestion in genetically susceptible individuals, causing immune destruction of the small intestinal villi.',
+    symptoms: ['Chronic diarrhea or foul-smelling loose stools', 'Abdominal distension and pain', 'Weight loss and malabsorption', 'Itchy blistering skin rash (Dermatitis Herpetiformis)', 'Fatigue'],
+    biomarkers: ['Tissue Transglutaminase IgA (tTG-IgA) with total IgA', 'Endomysial Antibodies (EMA-IgA)', 'Upper Endoscopy with Duodenal Biopsies (villous atrophy)'],
+    diet: 'Strict, lifelong 100% gluten-free diet: eliminate all wheat, barley, rye, and cross-contaminated oats. Check labels for hidden gluten in sauces, dressings, and medications.',
+    lifestyle: 'Kitchen precautions to eliminate gluten cross-contamination (separate toasters, cutting boards, cookware); join certified celiac patient advocacy groups.',
+    medicalCare: 'Follow-up serology to verify antibody normalization; baseline bone density DEXA scan (osteopenia screening); monitoring for nutrient deficiencies (iron, B12, folate, Vitamin D).',
+    doctorSpecialty: 'General Medicine'
+  },
+
+  // PULMONOLOGY
   {
     id: 'asthma',
     name: 'Bronchial Asthma',
     category: 'Pulmonology',
-    overview: 'A chronic inflammatory disease of the respiratory airways characterized by bronchial hyperresponsiveness, airway edema, mucus hypersecretion, and variable airflow obstruction.',
+    overview: 'A chronic inflammatory disease of the airways characterized by bronchial hyperresponsiveness, mucosal edema, mucus hypersecretion, and variable airflow obstruction.',
     symptoms: ['Recurrent wheezing', 'Shortness of breath especially during exercise or nighttime', 'Chest tightness', 'Persistent dry or spasmodic cough'],
     biomarkers: ['Spirometry (FEV1 / FVC ratio, Bronchodilator reversibility)', 'Peak Expiratory Flow (PEF)', 'Absolute Eosinophil Count', 'Serum IgE levels'],
     diet: 'Anti-inflammatory diet rich in antioxidants (Vitamin C, E, beta-carotene), magnesium-rich nuts, and fresh produce. Be mindful of food preservatives like sulfites if asthma is sensitive.',
@@ -144,6 +381,56 @@ const DISEASES_DATABASE: DiseaseInfo[] = [
     medicalCare: 'Dual inhaler management: daily maintenance controller (inhaled corticosteroid / LABA) and quick-relief rescue inhaler (albuterol/salbutamol). Master proper spacer technique and maintain an Asthma Action Plan.',
     doctorSpecialty: 'General Medicine'
   },
+  {
+    id: 'copd',
+    name: 'Chronic Obstructive Pulmonary Disease (COPD & Emphysema)',
+    category: 'Pulmonology',
+    overview: 'A progressive, life-limiting lung condition characterized by chronic bronchitis and emphysematous alveolar destruction leading to persistent, non-reversible airflow limitation.',
+    symptoms: ['Progressive exertional breathlessness', 'Chronic productive cough with daily sputum', 'Frequent winter chest infections', 'Wheezing and fatigue'],
+    biomarkers: ['Post-Bronchodilator Spirometry (FEV1/FVC < 0.70 confirms airflow limitation)', 'Pulse Oximetry & Arterial Blood Gas (ABG)', 'Chest CT Scan', 'Alpha-1 Antitrypsin Level'],
+    diet: 'Calorie-dense, high-protein meals if underweight; smaller frequent meals to avoid diaphragmatic fullness; staying well-hydrated to thin bronchial mucus secretions.',
+    lifestyle: 'Immediate smoking cessation is the single most effective intervention to halt lung decline. Pulmonary rehabilitation exercise training and breathing techniques (pursed-lip breathing).',
+    medicalCare: 'Long-acting bronchodilator inhalers (LAMA + LABA dual therapy), annual influenza and pneumococcal vaccinations, supplemental home oxygen if chronic hypoxemia is present.',
+    doctorSpecialty: 'General Medicine'
+  },
+  {
+    id: 'osa',
+    name: 'Obstructive Sleep Apnea (OSA)',
+    category: 'Pulmonology',
+    overview: 'Repetitive episodes of upper airway collapse during sleep, resulting in recurrent nocturnal hypoxemia, sympathetic nervous system surges, and sleep fragmentation.',
+    symptoms: ['Loud habitual snoring interrupted by silent pauses', 'Choking or gasping sensations during sleep', 'Excessive daytime sleepiness and morning headache', 'Poor concentration and mood changes'],
+    biomarkers: ['Overnight Polysomnography (Sleep Study - Apnea-Hypopnea Index AHI)', 'Home Sleep Apnea Testing (HSAT)', 'Nocturnal Pulse Oximetry'],
+    diet: 'Weight management diet: reducing body mass substantially decreases pharyngeal fat deposits and airway collapsibility. Avoid heavy evening meals and alcohol before bed.',
+    lifestyle: 'Avoid back sleeping (positional therapy: side sleeping); avoid sedatives, sleeping pills, and alcohol which relax airway dilator muscles.',
+    medicalCare: 'Gold standard therapy: Continuous Positive Airway Pressure (CPAP) device used nightly; oral mandibular advancement appliances for mild-to-moderate cases; ENT evaluation.',
+    doctorSpecialty: 'General Medicine'
+  },
+  {
+    id: 'pneumonia',
+    name: 'Community-Acquired Pneumonia & Lower Respiratory Infection',
+    category: 'Pulmonology',
+    overview: 'Acute infection and inflammatory consolidation of the pulmonary parenchyma (alveolar sacs) caused by bacterial, viral, or atypical pathogens.',
+    symptoms: ['High fever with chills and rigors', 'Productive cough with purulent green/yellow or rust-colored sputum', 'Pleuritic chest pain (sharp pain with deep breathing)', 'Shortness of breath'],
+    biomarkers: ['Chest X-ray (infiltrate or consolidation)', 'Complete Blood Count (Leukocytosis with left shift)', 'C-Reactive Protein (CRP) & Procalcitonin', 'Sputum Culture & Gram Stain'],
+    diet: 'High-protein broths, abundant warm fluids to prevent dehydration, and easily digestible nutrient-dense foods to support immune response.',
+    lifestyle: 'Total bed rest during the febrile acute phase; deep breathing exercises and early mobilization once recovering to clear secretions; avoid smoke exposure.',
+    medicalCare: 'Empiric or culture-guided antibiotic therapy (amoxicillin-clavulanate, azithromycin, or respiratory fluoroquinolones); supplemental oxygen if SpO2 < 92%; hospitalize if CURB-65 score elevated.',
+    doctorSpecialty: 'General Medicine'
+  },
+  {
+    id: 'allergic_rhinitis',
+    name: 'Allergic Rhinitis & Chronic Sinusitis',
+    category: 'Pulmonology',
+    overview: 'IgE-mediated inflammatory condition of the nasal mucosal lining provoked by airborne aeroallergens, often accompanied by secondary sinus ostium obstruction.',
+    symptoms: ['Repetitive paroxysmal sneezing', 'Clear watery nasal discharge (rhinorrhea)', 'Nasal congestion and mouth breathing', 'Itchy watery eyes and post-nasal drip cough'],
+    biomarkers: ['Serum Specific IgE (RAST Allergy Panel)', 'Skin Prick Allergy Testing', 'Nasal Endoscopy / Sinus CT Scan (for chronic sinusitis)'],
+    diet: 'Anti-inflammatory diet; identify and avoid any cross-reactive food allergens (pollen-food allergy syndrome, like apples with birch pollen).',
+    lifestyle: 'Nasal saline irrigations (neti pot with distilled/sterile water), HEPA air filters in bedroom, keep windows closed during high pollen counts, wash bedding weekly in hot water.',
+    medicalCare: 'First-line therapy: daily intranasal corticosteroid spray (fluticasone, mometasone) with proper outward aiming; non-sedating oral antihistamines (cetirizine, fexofenadine).',
+    doctorSpecialty: 'General Medicine'
+  },
+
+  // NEPHROLOGY
   {
     id: 'ckd',
     name: 'Chronic Kidney Disease (CKD)',
@@ -154,6 +441,206 @@ const DISEASES_DATABASE: DiseaseInfo[] = [
     diet: 'Kidney-friendly dietary guidelines guided by a renal dietitian: controlled high-biological-value protein intake, strict sodium restriction, and personalized potassium and phosphorus adjustments based on lab stages.',
     lifestyle: 'Strict blood pressure targets (typically < 120-130 mmHg systolic), maintaining optimal hydration without fluid overload, smoking cessation, and gentle low-impact walking.',
     medicalCare: 'Strict avoidance of nephrotoxic medications (especially over-the-counter NSAIDs like ibuprofen/naproxen); renal protective medications (ACEi/ARBs, SGLT2 inhibitors) under nephrologist guidance.',
+    doctorSpecialty: 'General Medicine'
+  },
+  {
+    id: 'kidney_stones',
+    name: 'Nephrolithiasis (Kidney Stones & Renal Colic)',
+    category: 'Nephrology',
+    overview: 'Formation of crystalline mineral aggregates in the renal calyces or pelvis (calcium oxalate, uric acid, struvite, cystine) that can obstruct the ureter.',
+    symptoms: ['Severe, excruciating flank pain radiating to groin (renal colic)', 'Blood in the urine (gross or microscopic hematuria)', 'Nausea and vomiting during pain spikes', 'Urinary frequency and urgency'],
+    biomarkers: ['Non-contrast Helical CT of Abdomen/Pelvis (gold standard)', 'Urinalysis (RBCs, crystals, pH)', 'Stone Chemical Composition Analysis', '24-Hour Urine Metabolic Profile'],
+    diet: 'Drink 2.5 to 3.0 liters of water daily to maintain clear, dilute urine. For calcium oxalate stones: moderate dietary calcium intake (do not restrict), reduce high-oxalate foods (spinach, almonds), limit sodium and animal protein.',
+    lifestyle: 'Consistent hydration throughout the day and before sleep; avoid dehydration during exercise or hot weather; strain urine to catch stones for analysis.',
+    medicalCare: 'Acute medical expulsion therapy (tamsulosin alpha-blocker), analgesia (ketorolac / paracetamol); urological intervention (shock wave lithotripsy ESWL or ureteroscopy) for stones > 5-6 mm.',
+    doctorSpecialty: 'General Medicine'
+  },
+  {
+    id: 'uti',
+    name: 'Urinary Tract Infection (UTI) & Acute Cystitis',
+    category: 'Nephrology',
+    overview: 'Bacterial colonization and inflammation of the lower urinary tract mucosa (bladder and urethra), most commonly caused by uropathogenic Escherichia coli (UPEC).',
+    symptoms: ['Sharp burning sensation with urination (dysuria)', 'Urgent and frequent need to urinate', 'Cloudy or pungent-smelling urine', 'Suprapubic pelvic pressure or ache'],
+    biomarkers: ['Urinalysis (positive leukocyte esterase and nitrites, microscopic WBCs)', 'Urine Culture & Sensitivity (colony count >= 10^5 CFU/mL)', 'Complete Blood Count if systemic fever'],
+    diet: 'Drink plenty of water to naturally flush bacteria from the urinary tract. Unsweetened cranberry extracts containing proanthocyanidins may help prevent bacterial adherence.',
+    lifestyle: 'Urinate promptly when the urge arises; wipe from front to back; urinate shortly after sexual intercourse; avoid scented feminine hygiene washes.',
+    medicalCare: 'Targeted antibiotic therapy based on local antibiogram (nitrofurantoin, fosfomycin, or trimethoprim-sulfamethoxazole); seek urgent care if flank pain or high fever develops (pyelonephritis risk).',
+    doctorSpecialty: 'General Medicine'
+  },
+  {
+    id: 'bph',
+    name: 'Benign Prostatic Hyperplasia (BPH)',
+    category: 'Nephrology',
+    overview: 'Non-malignant glandular and stromal proliferation of the prostate transition zone in aging men, compressing the prostatic urethra and impeding normal bladder emptying.',
+    symptoms: ['Weak or intermittent urinary stream (hesitancy)', 'Frequent nighttime waking to urinate (nocturia)', 'Feeling of incomplete bladder emptying', 'Sudden urgency to void'],
+    biomarkers: ['Prostate-Specific Antigen (Serum PSA)', 'International Prostate Symptom Score (IPSS)', 'Post-Void Residual (PVR) Urine Volume via Ultrasound', 'Uroflowmetry'],
+    diet: 'Avoid heavy fluid intake in the 2 hours before bedtime; reduce evening caffeine and alcohol consumption which irritate the detrusor muscle.',
+    lifestyle: 'Double voiding technique (voiding, waiting a moment, and voiding again); avoid over-the-counter decongestants (pseudoephedrine) and antihistamines which worsen urinary retention.',
+    medicalCare: 'Alpha-1 adrenergic blockers (tamsulosin, silodosin) to relax smooth muscle; 5-alpha reductase inhibitors (finasteride, dutasteride) to reduce prostate volume; minimally invasive urology procedures if refractory.',
+    doctorSpecialty: 'General Medicine'
+  },
+
+  // NEUROLOGY
+  {
+    id: 'migraine',
+    name: 'Migraine & Chronic Headache Disorders',
+    category: 'Neurology',
+    overview: 'A neurovascular disorder characterized by recurrent attacks of moderate-to-severe throbbing head pain, sensory hypersensitivity, and cortical spreading depression.',
+    symptoms: ['Unilateral throbbing or pulsating head pain', 'Extreme sensitivity to light (photophobia) and sound', 'Nausea and vomiting', 'Visual aura (zigzag lines, blind spots) 20-30 mins prior'],
+    biomarkers: ['Clinical Diagnostic Criteria (ICHD-3)', 'Brain MRI / CT (to rule out secondary intracranial pathology if red flags present)'],
+    diet: 'Identify and avoid individual dietary triggers (aged cheeses, nitrates in processed meats, MSG, artificial sweeteners, red wine); maintain regular meal timing to prevent hypoglycemia.',
+    lifestyle: 'Maintain consistent sleep schedules (irregular sleep triggers attacks), daily stress management, progressive muscle relaxation, and staying well hydrated.',
+    medicalCare: 'Acute abortive therapy: 5-HT1B/1D receptor agonists (triptans: sumatriptan, rizatriptan) or gepants taken at earliest pain onset; preventive therapy (beta-blockers, topiramate, CGRP monoclonal antibodies) for frequent attacks.',
+    doctorSpecialty: 'General Medicine'
+  },
+  {
+    id: 'stroke_tia',
+    name: 'Cerebrovascular Disease & Stroke / TIA Prevention',
+    category: 'Neurology',
+    overview: 'Acute focal neurological deficit resulting from impaired cerebral blood supply: ischemic stroke (thrombotic/embolic arterial occlusion) or transient ischemic attack (temporary reversible ischemia).',
+    symptoms: ['FAST Warning Signs: Facial drooping, Arm weakness, Slurred speech, Time to call emergency services', 'Sudden loss of balance or coordination', 'Sudden visual loss in one eye'],
+    biomarkers: ['Brain MRI (Diffusion-Weighted Imaging DWI)', 'CT Angiography of Head and Neck', 'Carotid Doppler Ultrasound', 'Echocardiogram (cardioembolic source)', 'Coagulation Profile & Lipid Panel'],
+    diet: 'Mediterranean neuroprotective diet rich in leafy vegetables, berries, olive oil, and oily fish; sodium restriction (< 1,500 mg/day) for blood pressure control.',
+    lifestyle: 'Total cessation of smoking, 30 mins moderate daily cardio, avoidance of sedentary behavior, and tight management of weight and sleep apnea.',
+    medicalCare: 'Emergency care for acute symptoms (IV thrombolysis / mechanical thrombectomy within therapeutic window); secondary prevention with antiplatelets (aspirin, clopidogrel), high-intensity statin, and antihypertensives.',
+    doctorSpecialty: 'General Medicine'
+  },
+  {
+    id: 'epilepsy',
+    name: 'Epilepsy & Seizure Disorders',
+    category: 'Neurology',
+    overview: 'A neurological disorder characterized by an enduring predisposition to generate spontaneous epileptic seizures due to abnormal, hypersynchronous neuronal firing in the brain.',
+    symptoms: ['Generalized tonic-clonic convulsions with loss of consciousness', 'Focal seizures with altered awareness or involuntary twitching', 'Brief blank staring spells (absence seizures)', 'Post-ictal confusion and fatigue'],
+    biomarkers: ['Electroencephalogram (EEG - sleep-deprived and video EEG)', 'High-resolution Brain MRI (epilepsy protocol: hippocampal sclerosis, cortical dysplasia)', 'Serum Antiepileptic Drug Levels'],
+    diet: 'Standard balanced nutrition. In drug-resistant pediatric/adult epilepsy, specialized Ketogenic or Modified Atkins Diet strictly under a specialized clinical dietitian.',
+    lifestyle: 'Consistent sleep hygiene (sleep deprivation is the #1 seizure trigger); avoid flashing strobe lights if photosensitive; avoid swimming or bathing alone; avoid alcohol.',
+    medicalCare: 'Neurologist-guided anti-seizure medication (levetiracetam, lamotrigine, sodium valproate, carbamazepine); strict daily medication adherence; seizure safety precautions.',
+    doctorSpecialty: 'General Medicine'
+  },
+  {
+    id: 'parkinsons',
+    name: 'Parkinson\'s Disease & Movement Disorders',
+    category: 'Neurology',
+    overview: 'A neurodegenerative movement disorder characterized by progressive loss of dopaminergic neurons in the substantia nigra pars compacta and accumulation of alpha-synuclein Lewy bodies.',
+    symptoms: ['Resting tremor (pill-rolling tremor of hands)', 'Bradykinesia (generalized slowness of movement)', 'Cogwheel muscle rigidity', 'Postural instability and shuffling gait', 'Soft speech (hypophonia)'],
+    biomarkers: ['Clinical Neurological Examination (MDS-UPDRS scale)', 'DaTscan (Dopamine Transporter SPECT Imaging)', 'Brain MRI (to rule out secondary parkinsonism)'],
+    diet: 'High-fiber diet and ample fluids to manage common autonomic constipation; if taking levodopa, separate dietary protein intake from medication timing to prevent competition for intestinal absorption.',
+    lifestyle: 'Intensive physical therapy and exercise (cycling, boxing, tai chi, dance therapy) have proven neuroprotective effects on motor function and balance; home fall-prevention modifications.',
+    medicalCare: 'Neurologist-directed dopamine replacement therapy (Levodopa-Carbidopa), dopamine agonists (pramipexole), MAO-B inhibitors (rasagiline), and Deep Brain Stimulation (DBS) for motor fluctuations.',
+    doctorSpecialty: 'General Medicine'
+  },
+
+  // RHEUMATOLOGY
+  {
+    id: 'osteoarthritis',
+    name: 'Osteoarthritis (Degenerative Joint Disease)',
+    category: 'Rheumatology',
+    overview: 'Non-inflammatory, wear-and-tear degeneration of articular cartilage accompanied by subchondral bone remodeling, osteophyte formation, and joint space narrowing.',
+    symptoms: ['Joint aching and stiffness that worsens with prolonged use and relieves with rest', 'Morning joint stiffness lasting < 30 minutes', 'Joint crackling or crunching (crepitus)', 'Decreased joint range of motion'],
+    biomarkers: ['Plain Weight-Bearing Radiographs (Joint space narrowing, subchondral sclerosis, osteophytes)', 'Normal inflammatory markers (CRP and ESR typically normal)'],
+    diet: 'Anti-inflammatory whole-food diet; achieving and maintaining healthy body weight is critical (each 1 lb of weight lost reduces 4 lbs of pressure on knee joints).',
+    lifestyle: 'Low-impact joint-friendly aerobic exercise (swimming, aquatic therapy, stationary cycling) and quadriceps/hamstring muscle strengthening.',
+    medicalCare: 'First-line topical NSAIDs (diclofenac gel), oral paracetamol or short-course NSAIDs, physical therapy, intra-articular corticosteroid or hyaluronic acid injections; orthopedic joint replacement if end-stage.',
+    doctorSpecialty: 'General Medicine'
+  },
+  {
+    id: 'rheumatoid_arthritis',
+    name: 'Rheumatoid Arthritis (Autoimmune Polyarthritis)',
+    category: 'Rheumatology',
+    overview: 'A systemic autoimmune disorder characterized by chronic destructive synovial inflammation (synovitis) leading to articular cartilage degradation, bone erosions, and joint deformities.',
+    symptoms: ['Symmetric joint swelling, warmth, and pain (especially hands, wrists, feet)', 'Prolonged morning joint stiffness lasting > 1 hour', 'Chronic fatigue and low-grade fevers', 'Subcutaneous rheumatoid nodules'],
+    biomarkers: ['Rheumatoid Factor (RF)', 'Anti-Cyclic Citrullinated Peptide Antibodies (Anti-CCP - highly specific)', 'C-Reactive Protein (CRP) & Erythrocyte Sedimentation Rate (ESR)', 'Joint Ultrasound / MRI'],
+    diet: 'Mediterranean anti-inflammatory diet high in omega-3 fatty acids (salmon, flaxseeds, walnuts) which have mild anti-inflammatory properties.',
+    lifestyle: 'Gentle range-of-motion exercises to maintain flexibility; balance activity with rest periods during active disease flares; avoid smoking (which worsens RA progression).',
+    medicalCare: 'Early initiation of Disease-Modifying Antirheumatic Drugs (DMARDs: methotrexate, leflunomide, sulfasalazine) or biologic therapies (anti-TNF, IL-6 inhibitors, JAK inhibitors) under a rheumatologist.',
+    doctorSpecialty: 'General Medicine'
+  },
+  {
+    id: 'gout',
+    name: 'Gout & Hyperuricemia',
+    category: 'Rheumatology',
+    overview: 'A metabolic inflammatory arthritis caused by deposition of monosodium urate monohydrate crystals within articular and periarticular tissues due to chronic hyperuricemia.',
+    symptoms: ['Sudden, excruciating joint pain and erythema, classically in the big toe (podagra)', 'Affected joint is swollen, shiny, hot, and exquisitely tender to light touch', 'Fever during acute attacks'],
+    biomarkers: ['Serum Uric Acid Level (> 6.8 mg/dL indicates supersaturation)', 'Synovial Fluid Aspiration (polarizing microscopy: needle-shaped negatively birefringent urate crystals)', 'Renal Function (Creatinine)'],
+    diet: 'Avoid purine-dense foods: organ meats, shellfish, red meat, high-fructose corn syrup, and beer. Encourage low-fat dairy and tart cherry extracts which promote urinary uric acid excretion.',
+    lifestyle: 'Drink at least 2.5-3 liters of water daily to facilitate renal urate clearance; gradual weight loss (avoid crash fasting which causes acute urate spikes).',
+    medicalCare: 'Acute flare management with colchicine, NSAIDs, or corticosteroids; long-term urate-lowering therapy (allopurinol, febuxostat) targeting serum uric acid < 6.0 mg/dL.',
+    doctorSpecialty: 'General Medicine'
+  },
+  {
+    id: 'osteoporosis',
+    name: 'Osteoporosis & Low Bone Mineral Density',
+    category: 'Rheumatology',
+    overview: 'A systemic skeletal disease characterized by low bone mass and microarchitectural deterioration of bone tissue, resulting in heightened bone fragility and susceptibility to fractures.',
+    symptoms: ['Asymptomatic until a fragility fracture occurs ("silent thief")', 'Loss of height over time (> 1.5 inches)', 'Stooped or hunched posture (kyphosis or dowager\'s hump)', 'Sudden back pain (vertebral compression fracture)'],
+    biomarkers: ['Dual-Energy X-Ray Absorptiometry (DEXA Scan - T-score <= -2.5 defines osteoporosis)', 'Serum 25-Hydroxyvitamin D', 'Serum Calcium & Phosphorus', 'FRAX 10-Year Fracture Risk Assessment'],
+    diet: 'Adequate daily dietary calcium (1,000-1,200 mg/day from dairy, fortified plant milk, sardines, greens) and Vitamin D (800-2,000 IU/day). Moderate protein intake and avoid excessive sodium.',
+    lifestyle: 'Weight-bearing exercises (walking, hiking, stair climbing) and balance training (tai chi) to build bone density and prevent falls; install home safety grab bars.',
+    medicalCare: 'Antiresorptive therapy (bisphosphonates: alendronate, zoledronic acid; denosumab) or bone anabolic agents (teriparatide) under clinical supervision; fall risk reduction.',
+    doctorSpecialty: 'General Medicine'
+  },
+
+  // DERMATOLOGY
+  {
+    id: 'eczema',
+    name: 'Atopic Dermatitis (Eczema)',
+    category: 'Dermatology',
+    overview: 'A chronic relapsing inflammatory skin disease characterized by epidermal skin barrier disruption, immune dysregulation, and intense pruritus.',
+    symptoms: ['Intense, agonizing itching (pruritus), often worse at night', 'Dry, red, cracked, or scaly patches (flexural areas: inner elbows, behind knees)', 'Lichenification (thickened leathery skin from scratching)', 'Small oozing blisters when inflamed'],
+    biomarkers: ['Clinical Dermatological Assessment', 'Serum Total IgE Levels', 'Patch Allergy Testing (to identify contact sensitizers)'],
+    diet: 'Identify and eliminate verified food allergens (eggs, dairy, soy, nuts) only under allergist guidance; stay well-hydrated to support skin hydration.',
+    lifestyle: 'Short, lukewarm showers (5-10 minutes); apply thick ceramide-based emollient immediately within 3 minutes of bathing ("soak and seal"); wear soft 100% cotton clothing; keep fingernails short.',
+    medicalCare: 'Topical corticosteroids or topical calcineurin inhibitors (tacrolimus) for active flares; biologic therapies (dupilumab) or oral JAK inhibitors for moderate-to-severe eczema under dermatologist care.',
+    doctorSpecialty: 'General Medicine'
+  },
+  {
+    id: 'psoriasis',
+    name: 'Psoriasis & Psoriatic Disease',
+    category: 'Dermatology',
+    overview: 'A chronic autoimmune dermatological condition driven by T-cell mediated hyperproliferation of keratinocytes, resulting in characteristic thickened erythematous plaques.',
+    symptoms: ['Raised, red patches of skin covered with silvery-white scales (plaque psoriasis)', 'Commonly on elbows, knees, scalp, and lower back', 'Pitted or discolored fingernails', 'Joint stiffness and pain (psoriatic arthritis in 30% of patients)'],
+    biomarkers: ['Clinical Assessment by Dermatologist', 'Skin Biopsy (if diagnostic doubt)', 'Inflammatory Markers (CRP/ESR) & Rheumatoid Factor (typically negative)'],
+    diet: 'Anti-inflammatory dietary approach; reduce alcohol intake which worsens psoriasis flares; weight management significantly improves treatment responsiveness.',
+    lifestyle: 'Daily skin moisturizing; gentle sun exposure in moderation (UVB rays slow skin cell turnover); stress reduction practices; avoid skin injury/abrasion (Koebner phenomenon).',
+    medicalCare: 'Topical therapies (corticosteroids, calcipotriol Vitamin D analogues, tazarotene); phototherapy (narrowband UVB); targeted systemic biologics (IL-17, IL-23, TNF inhibitors) for severe disease.',
+    doctorSpecialty: 'General Medicine'
+  },
+
+  // INFECTIOUS DISEASES
+  {
+    id: 'dengue',
+    name: 'Dengue Fever & Arboviral Illness',
+    category: 'Infectious',
+    overview: 'A mosquito-borne acute viral infection caused by the Dengue virus (DENV-1 through 4) transmitted by female Aedes mosquitoes, causing sudden high fever and body aches.',
+    symptoms: ['Sudden high-grade fever (104°F / 40°C)', 'Severe headache and pain behind the eyes (retro-orbital pain)', 'Severe joint and muscle pains ("breakbone fever")', 'Transient measles-like rash', 'Mild gum or nose bleeding'],
+    biomarkers: ['Dengue NS1 Antigen Test (positive days 1-5 of illness)', 'Dengue IgM & IgG Antibodies (positive from day 5 onwards)', 'Daily CBC Monitoring (Platelet Count & Hematocrit)'],
+    diet: 'Abundant oral fluid intake: oral rehydration salts (ORS), coconut water, fresh fruit juices, and broths to prevent hemoconcentration and dehydration.',
+    lifestyle: 'Complete bed rest; use mosquito nets and DEET insect repellents to prevent transmission to others; eliminate stagnant water containers around homes.',
+    medicalCare: 'Close outpatient or inpatient medical monitoring; paracetamol for fever; STRICTLY AVOID aspirin, ibuprofen, or other NSAIDs due to platelet inhibition and severe hemorrhage risk; IV fluids if warning signs appear.',
+    doctorSpecialty: 'General Medicine'
+  },
+  {
+    id: 'malaria',
+    name: 'Malaria (Plasmodium Parasitemia)',
+    category: 'Infectious',
+    overview: 'A protozoan parasitic infection transmitted through the bite of infected female Anopheles mosquitoes, invading hepatic cells and subsequently destroying erythrocytes.',
+    symptoms: ['Paroxysms of high fever preceded by violent chills and rigors', 'Drenching sweats as fever drops', 'Severe headache, nausea, and vomiting', 'General body weakness and mild jaundice'],
+    biomarkers: ['Peripheral Blood Smear (Thick and Thin Blood Smears with Giemsa stain - gold standard)', 'Malaria Rapid Diagnostic Test (RDT - Pf/Pv Antigen)', 'Complete Blood Count (anemia, thrombocytopenia)'],
+    diet: 'Small, easily digestible high-energy meals; oral rehydration solutions to replace fluids lost from fever and diaphoresis.',
+    lifestyle: 'Vector protection: sleep under insecticide-treated bed nets (ITNs), wear long-sleeved clothing during evening mosquito feeding hours, take prophylactic medications when traveling to endemic zones.',
+    medicalCare: 'Prompt species-specific antimalarial therapy: Artemisinin-based Combination Therapies (ACT: artemether-lumefantrine) for P. falciparum; chloroquine plus primaquine for radical cure of P. vivax.',
+    doctorSpecialty: 'General Medicine'
+  },
+  {
+    id: 'typhoid',
+    name: 'Enteric Fever (Typhoid & Paratyphoid)',
+    category: 'Infectious',
+    overview: 'A systemic bacterial infection caused by Salmonella enterica serovar Typhi or Paratyphi, transmitted through the fecal-oral route via contaminated food or drinking water.',
+    symptoms: ['Step-ladder pattern high fever rising gradually over days', 'Abdominal pain, distension, and constipation or pea-soup diarrhea', 'Relative bradycardia (Faget sign: slow pulse despite high fever)', 'Rose spots (faint pink macules on trunk)', 'Extreme lethargy'],
+    biomarkers: ['Blood Culture (gold standard in week 1)', 'Widal Test / Typhidot Serology (supporting evidence)', 'Stool and Urine Cultures (weeks 2-3)', 'CBC (leukopenia with relative lymphocytosis)'],
+    diet: 'Bland, soft, easily digestible diet (congee, boiled potatoes, strained soups); strictly avoid raw street foods, unpasteurized dairy, and unpeeled fruits.',
+    lifestyle: 'Strict hand hygiene with soap and water after using restroom and before handling food; drink only boiled or certified bottled water; maintain personal food safety.',
+    medicalCare: 'Appropriate culture-guided antimicrobial therapy (azithromycin, ceftriaxone, or fluoroquinolones); seek urgent hospitalization if severe abdominal pain or bleeding occurs (intestinal perforation risk).',
     doctorSpecialty: 'General Medicine'
   }
 ];
@@ -1060,7 +1547,7 @@ function App() {
               </div>
 
               <div className="filter-pills">
-                {['All', 'Cardiology', 'Endocrinology', 'Hematology', 'Gastroenterology', 'Pulmonology', 'Nephrology'].map((cat) => (
+                {['All', 'Cardiology', 'Endocrinology', 'Hematology', 'Gastroenterology', 'Pulmonology', 'Nephrology', 'Neurology', 'Rheumatology', 'Dermatology', 'Infectious'].map((cat) => (
                   <button
                     key={cat}
                     className={`filter-pill ${diseaseCategory === cat ? 'active' : ''}`}
