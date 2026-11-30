@@ -47,6 +47,107 @@ def public_reason(role,context):
     except Exception: pass
     return None
 
+def normalize_pdf_text(text: str) -> str:
+    if not text: return ""
+    chars = []
+    for c in text:
+        code = ord(c)
+        if 0xF000 <= code <= 0xF0FF:
+            chars.append(chr(code - 0xF000))
+        elif 0xF700 <= code <= 0xF7FF:
+            chars.append(chr(code - 0xF700))
+        elif code < 32 and c not in ('\n', '\r', '\t'):
+            continue
+        else:
+            chars.append(c)
+    cleaned = ''.join(chars)
+    return re.sub(r'\n{3,}', '\n\n', cleaned)
+
+def explain_report_ai(report_text, query):
+    if os.getenv('AGENT_MODE','crewai')!='crewai' or not os.getenv('GROQ_API_KEY','').strip():
+        return None
+    api_key = os.environ['GROQ_API_KEY'].strip()
+    model_str = os.getenv('GROQ_MODEL','groq/qwen/qwen3.8-27b')
+    raw_model = model_str.removeprefix('groq/')
+    try:
+        from groq import Groq
+        client = Groq(api_key=api_key)
+        models_to_try = [raw_model] if raw_model in ('qwen/qwen3.8-27b', 'openai/gpt-oss-20b') else [raw_model, 'qwen/qwen3.8-27b', 'openai/gpt-oss-20b']
+        prompt = f"""You are the Medical Report Explanation Specialist in a multi-agent healthcare coordination platform.
+The patient uploaded this laboratory report and asked: "{query}".
+Analyze the report text below and provide a clear, well-structured, easy-to-understand explanation for the patient.
+
+Structure your response clearly:
+1. **Overview**: Brief summary of what test or health panel this is.
+2. **Key Findings & Results**: Bullet points listing each test name, patient's observed value, reference interval, and whether it is normal, borderline, or elevated.
+3. **What This Means**: Plain-language explanation of what these tests measure and typical health implications.
+4. **Questions for Your Doctor**: 2-3 helpful questions the patient can ask their physician during a consultation.
+
+Crucial Rules:
+- Be empathetic, accurate, and educational.
+- Do NOT make a definitive clinical diagnosis or prescribe medications.
+- Focus directly on the observed data in the report text.
+
+Report Text:
+{report_text[:12000]}
+"""
+        for m in models_to_try:
+            try:
+                res = client.chat.completions.create(
+                    model=m,
+                    messages=[
+                        {'role':'system','content':'You are a helpful, professional medical report explanation AI assistant.'},
+                        {'role':'user','content':prompt}
+                    ],
+                    temperature=0.2,
+                    max_tokens=1200,
+                    timeout=30
+                )
+                text = (res.choices[0].message.content or '').strip()
+                if text: return text
+            except Exception:
+                continue
+    except Exception: pass
+    return None
+
+def answer_health_ai(query, curated_snippets):
+    if os.getenv('AGENT_MODE','crewai')!='crewai' or not os.getenv('GROQ_API_KEY','').strip():
+        return None
+    api_key = os.environ['GROQ_API_KEY'].strip()
+    model_str = os.getenv('GROQ_MODEL','groq/qwen/qwen3.8-27b')
+    raw_model = model_str.removeprefix('groq/')
+    try:
+        from groq import Groq
+        client = Groq(api_key=api_key)
+        models_to_try = [raw_model] if raw_model in ('qwen/qwen3.8-27b', 'openai/gpt-oss-20b') else [raw_model, 'qwen/qwen3.8-27b', 'openai/gpt-oss-20b']
+        context = "\n".join(curated_snippets[:3]) if curated_snippets else "General medical knowledge."
+        prompt = f"""You are the Health Information Specialist in a multi-agent healthcare platform.
+The patient asked: "{query}".
+Using the curated clinical reference context below, provide a helpful, clear, educational response in plain English explaining the concepts, normal ranges, and what it means for general health.
+Do not diagnose or prescribe. Keep it friendly, clear, and structured.
+
+Reference Context:
+{context}
+"""
+        for m in models_to_try:
+            try:
+                res = client.chat.completions.create(
+                    model=m,
+                    messages=[
+                        {'role':'system','content':'You are a knowledgeable health information specialist.'},
+                        {'role':'user','content':prompt}
+                    ],
+                    temperature=0.2,
+                    max_tokens=500,
+                    timeout=20
+                )
+                text = (res.choices[0].message.content or '').strip()
+                if text: return text
+            except Exception:
+                continue
+    except Exception: pass
+    return None
+
 def retrieve(s,query):
     words=set(re.findall(r'[a-z]{3,}',query.lower()))-{'the','and','for','with','what','please','help','about','explain','understand'}
     if s.bind.dialect.name=='postgresql' and words:
@@ -78,16 +179,27 @@ def run(s,u,query,report_id=None):
         if role=='report':
             r=s.get(Report,report_id) if report_id else None
             if r and r.patient_id==u.id:
-                lines=[l.strip() for l in r.text.splitlines() if l.strip()][:12]
+                norm_text = normalize_pdf_text(r.text)
+                lines=[l.strip() for l in norm_text.splitlines() if l.strip()][:12]
                 blocks.append('Report excerpt (verbatim, not a diagnosis):\n'+'\n'.join(lines)+'\nCompare values with the report’s own reference ranges and discuss them with your clinician.')
-            else: blocks.append('Select one of your uploaded reports to view an explanation. Scanned PDFs require a text-based copy.')
-            step(role,'Extracted authorized report text locally' if r and r.patient_id==u.id else 'Report selection required')
+                ai_exp = explain_report_ai(norm_text, query)
+                if ai_exp:
+                    blocks.append(ai_exp)
+                step(role,'Extracted and analyzed report findings with AI')
+            else:
+                blocks.append('Select one of your uploaded reports to view an explanation. Scanned PDFs require a text-based copy.')
+                step(role,'Report selection required')
         elif role=='health':
             ks=retrieve(s,query)
             if ks:
                 for k in ks:
                     blocks.append(k.title+': '+k.body);sources.append({'title':k.title,'url':k.source})
-            else: blocks.append('No matching curated information found. Ask a clinician or consult MedlinePlus for general information.')
+            else:
+                blocks.append('No matching curated information found. Ask a clinician or consult MedlinePlus for general information.')
+            if not report_id:
+                ai_health = answer_health_ai(query, [k.body for k in ks])
+                if ai_health:
+                    blocks.append(ai_health)
             step(role,f'Retrieved {len(ks)} curated references')
         elif role=='appointment':
             rows=s.execute(select(Slot,User).join(User,User.id==Slot.doctor_id).where(Slot.booked==False,Slot.starts>now(),User.verified==True).order_by(Slot.starts).limit(5)).all()

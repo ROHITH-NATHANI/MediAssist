@@ -13,7 +13,7 @@ from sqlalchemy.exc import IntegrityError
 from .db import *
 from .security import db,current,require,hash_password,verify_password,token
 from .seed import seed
-from .agents import run
+from .agents import run, normalize_pdf_text
 @asynccontextmanager
 async def lifespan(app):
     Base.metadata.create_all(engine)
@@ -115,7 +115,7 @@ def complete(id:int,body:Complete,u=Depends(current),s=Depends(db)):
     log(s,u,'appointment.complete');commit(s);return {'status':'completed'}
 @app.get('/api/reports')
 def reports(u=Depends(current),s=Depends(db)):
-    require(u,'patient');return [{'id':r.id,'name':r.name,'created':r.created,'preview':r.text[:200]} for r in s.scalars(select(Report).where(Report.patient_id==u.id).order_by(Report.id.desc()))]
+    require(u,'patient');return [{'id':r.id,'name':r.name,'created':r.created,'preview':normalize_pdf_text(r.text)[:200]} for r in s.scalars(select(Report).where(Report.patient_id==u.id).order_by(Report.id.desc()))]
 @app.post('/api/reports',status_code=201)
 async def upload(file:UploadFile=File(...),u=Depends(current),s=Depends(db)):
     require(u,'patient');content=await file.read(5*1024*1024+1)
@@ -124,7 +124,7 @@ async def upload(file:UploadFile=File(...),u=Depends(current),s=Depends(db)):
     try:
         with fitz.open(stream=content,filetype='pdf') as doc:
             if doc.needs_pass or len(doc)>30:raise ValueError()
-            extracted='\n'.join(p.get_text() for p in doc)[:30000]
+            extracted=normalize_pdf_text('\n'.join(p.get_text() for p in doc)[:30000])
     except Exception:raise HTTPException(422,'Invalid, encrypted or oversized PDF (30 pages maximum)')
     if not extracted.strip():raise HTTPException(422,'No selectable text. OCR is not supported in this version.')
     name=re.sub(r'[^\w. -]','_',os.path.basename(file.filename or 'report.pdf'))[:180]
