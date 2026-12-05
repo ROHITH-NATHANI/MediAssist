@@ -38,6 +38,24 @@ def test_report_and_isolation(client):
     assert {x['agent'] for x in res['trace']}=={'supervisor','health','report','appointment','medication','safety'}
     assert 'SYNTHETIC CBC' in res['answer'] and res['slots'] and res['sources']
 
+def test_image_report_upload_and_explain(client):
+    import io
+    from PIL import Image, ImageDraw
+    h=login(client)
+    img=Image.new('RGB',(480,140),'white')
+    d=ImageDraw.Draw(img)
+    d.text((20,40),'SYNTHETIC CBC HEMOGLOBIN 14.2',fill='black')
+    buf=io.BytesIO();img.save(buf,format='PNG');png=buf.getvalue()
+    r=client.post('/api/reports',headers=h,files={'file':('lab_photo.png',png,'image/png')})
+    assert r.status_code==201,r.text
+    data=r.json();assert data['kind']=='image';r_id=data['id']
+    dl=client.get(f'/api/reports/{r_id}/download',headers=h)
+    assert dl.status_code==200 and dl.headers['content-type'].startswith('image/png') and dl.content==png
+    listed=[x for x in client.get('/api/reports',headers=h).json() if x['id']==r_id]
+    assert listed and listed[0]['kind']=='image'
+    res=client.post('/api/chat',headers=h,json={'message':'Explain my uploaded image report','report_id':r_id}).json()
+    assert 'Report excerpt' in res['answer']
+
 def test_medications(client):
     h=login(client);r=client.post('/api/medications',headers=h,json={'name':'Demo medication A','instructions':'Synthetic prescribed schedule','time':'08:00','timezone':'Asia/Kolkata'});assert r.status_code==201
     i=r.json()['id'];assert client.post(f'/api/medications/{i}/taken',headers=h).json()['taken'];assert client.post(f'/api/medications/{i}/taken',headers=h).status_code==200

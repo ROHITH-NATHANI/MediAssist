@@ -1,4 +1,4 @@
-import os,re,time
+import os,re,time,io
 from collections import defaultdict,deque
 from contextlib import asynccontextmanager
 from datetime import datetime,timezone
@@ -13,7 +13,7 @@ from sqlalchemy.exc import IntegrityError
 from .db import *
 from .security import db,current,require,hash_password,verify_password,token
 from .seed import seed
-from .agents import run, normalize_pdf_text
+from .agents import run, normalize_pdf_text, extract_image_text
 @asynccontextmanager
 async def lifespan(app):
     Base.metadata.create_all(engine)
@@ -113,25 +113,62 @@ def complete(id:int,body:Complete,u=Depends(current),s=Depends(db)):
     if not a or s.get(Slot,a.slot_id).doctor_id!=u.id:raise HTTPException(404,'Appointment not found')
     if s.execute(update(Appointment).where(Appointment.id==id,Appointment.status=='booked').values(status='completed',notes=body.notes)).rowcount!=1:raise HTTPException(409,'Appointment is not active')
     log(s,u,'appointment.complete');commit(s);return {'status':'completed'}
+def detect_report_mime(content:bytes)->str|None:
+    if content.startswith(b'%PDF-'):return 'application/pdf'
+    if content.startswith(b'\x89PNG\r\n\x1a\n'):return 'image/png'
+    if content.startswith(b'\xff\xd8\xff'):return 'image/jpeg'
+    if len(content)>=12 and content[:4]==b'RIFF' and content[8:12]==b'WEBP':return 'image/webp'
+    if content.startswith((b'GIF87a',b'GIF89a')):return 'image/gif'
+    if content.startswith(b'BM'):return 'image/bmp'
+    return None
 @app.get('/api/reports')
 def reports(u=Depends(current),s=Depends(db)):
-    require(u,'patient');return [{'id':r.id,'name':r.name,'created':r.created,'preview':normalize_pdf_text(r.text)[:200]} for r in s.scalars(select(Report).where(Report.patient_id==u.id).order_by(Report.id.desc()))]
+    require(u,'patient')
+    items=[]
+    for r in s.scalars(select(Report).where(Report.patient_id==u.id).order_by(Report.id.desc())):
+        mime=detect_report_mime(r.content) or 'application/pdf'
+        items.append({'id':r.id,'name':r.name,'created':r.created,'preview':normalize_pdf_text(r.text)[:200],'kind':'image' if mime.startswith('image/') else 'pdf','mime':mime})
+    return items
 @app.post('/api/reports',status_code=201)
 async def upload(file:UploadFile=File(...),u=Depends(current),s=Depends(db)):
-    require(u,'patient');content=await file.read(5*1024*1024+1)
-    if len(content)>5*1024*1024:raise HTTPException(413,'Maximum PDF size is 5 MB')
-    if not content.startswith(b'%PDF-'):raise HTTPException(415,'Only PDF documents are supported')
-    try:
-        with fitz.open(stream=content,filetype='pdf') as doc:
-            if doc.needs_pass or len(doc)>30:raise ValueError()
-            extracted=normalize_pdf_text('\n'.join(p.get_text() for p in doc)[:30000])
-    except Exception:raise HTTPException(422,'Invalid, encrypted or oversized PDF (30 pages maximum)')
-    if not extracted.strip():raise HTTPException(422,'No selectable text. OCR is not supported in this version.')
-    name=re.sub(r'[^\w. -]','_',os.path.basename(file.filename or 'report.pdf'))[:180]
-    r=Report(patient_id=u.id,name=name,text=extracted,content=content);s.add(r);log(s,u,'report.upload');commit(s);return {'id':r.id,'name':r.name}
+    require(u,'patient');content=await file.read(10*1024*1024+1)
+    if len(content)>10*1024*1024:raise HTTPException(413,'Maximum file size is 10 MB')
+    mime=detect_report_mime(content)
+    if not mime:raise HTTPException(415,'Only PDF or image files (PNG, JPG, WEBP, BMP, GIF) are supported')
+    if mime=='application/pdf':
+        try:
+            with fitz.open(stream=content,filetype='pdf') as doc:
+                if doc.needs_pass or len(doc)>30:raise ValueError()
+                extracted=normalize_pdf_text('\n'.join(p.get_text() for p in doc)[:30000])
+                if not extracted.strip():
+                    ocr_pages=[]
+                    for page in list(doc)[:5]:
+                        pix=page.get_pixmap(dpi=150)
+                        page_txt=extract_image_text(pix.tobytes('png'),'image/png')
+                        if page_txt:ocr_pages.append(page_txt)
+                    extracted=normalize_pdf_text('\n'.join(ocr_pages)[:30000])
+        except Exception:raise HTTPException(422,'Invalid, encrypted or oversized PDF (30 pages maximum)')
+        if not extracted.strip():raise HTTPException(422,'No readable text found in PDF.')
+        default_name='report.pdf'
+    else:
+        try:
+            from PIL import Image
+            with Image.open(io.BytesIO(content)) as img:
+                img.verify()
+        except Exception:raise HTTPException(422,'Invalid or corrupted image file')
+        extracted=extract_image_text(content,mime)
+        if not extracted.strip():raise HTTPException(422,'No readable text found in image. Please upload a clearer photo or PDF.')
+        ext=mime.split('/')[-1].replace('jpeg','jpg')
+        default_name=f'report.{ext}'
+    name=re.sub(r'[^\w. -]','_',os.path.basename(file.filename or default_name))[:180]
+    r=Report(patient_id=u.id,name=name,text=extracted,content=content);s.add(r);log(s,u,'report.upload');commit(s);return {'id':r.id,'name':r.name,'kind':'image' if mime.startswith('image/') else 'pdf'}
 @app.get('/api/reports/{id}/download')
-def download(id:int,u=Depends(current),s=Depends(db)):
-    require(u,'patient');r=owned(s,Report,id,u);log(s,u,'report.download');commit(s);return Response(r.content,media_type='application/pdf',headers={'Content-Disposition':'attachment; filename="report.pdf"'})
+def download(id:int,inline:bool=False,u=Depends(current),s=Depends(db)):
+    require(u,'patient');r=owned(s,Report,id,u);log(s,u,'report.download');commit(s)
+    mime=detect_report_mime(r.content) or 'application/octet-stream'
+    disp='inline' if inline else 'attachment'
+    safe_name=re.sub(r'[^\w. -]','_',r.name or 'report')
+    return Response(r.content,media_type=mime,headers={'Content-Disposition':f'{disp}; filename="{safe_name}"'})
 @app.delete('/api/reports/{id}')
 def delete_report(id:int,u=Depends(current),s=Depends(db)):
     require(u,'patient');s.delete(owned(s,Report,id,u));log(s,u,'report.delete');commit(s);return {'ok':True}

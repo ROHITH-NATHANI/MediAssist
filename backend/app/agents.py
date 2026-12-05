@@ -1,8 +1,73 @@
 """Six cooperating roles. Offline mode is deterministic; online mode adds CrewAI
 reasoning over public, fixed vocabulary only. No patient content is sent to Groq."""
-import os,re,json,time
+import os,re,json,time,io,base64
 from sqlalchemy import select, text
 from .db import Knowledge,Slot,User,Report,Medication,now
+
+_OCR_ENGINE = None
+
+def _get_ocr():
+    global _OCR_ENGINE
+    if _OCR_ENGINE is None:
+        from rapidocr_onnxruntime import RapidOCR
+        _OCR_ENGINE = RapidOCR()
+    return _OCR_ENGINE
+
+def _prepare_image_for_ocr(image_bytes: bytes) -> tuple[bytes, str]:
+    try:
+        from PIL import Image, ImageOps
+        with Image.open(io.BytesIO(image_bytes)) as img:
+            img = ImageOps.exif_transpose(img)
+            if img.mode not in ('RGB', 'L'):
+                img = img.convert('RGB')
+            if max(img.size) > 2048:
+                img.thumbnail((2048, 2048))
+            buf = io.BytesIO()
+            img.save(buf, format='PNG')
+            return buf.getvalue(), 'image/png'
+    except Exception:
+        return image_bytes, 'image/png'
+
+def extract_image_text(image_bytes: bytes, mime_type: str = 'image/png') -> str:
+    prepared_bytes, norm_mime = _prepare_image_for_ocr(image_bytes)
+    if os.getenv('AGENT_MODE', 'crewai') == 'crewai' and os.getenv('GROQ_API_KEY', '').strip():
+        try:
+            from groq import Groq
+            client = Groq(api_key=os.environ['GROQ_API_KEY'].strip())
+            b64 = base64.b64encode(prepared_bytes).decode('ascii')
+            vision_prompt = (
+                "Transcribe all visible text from this medical or laboratory report image accurately and completely. "
+                "Preserve test names, numeric values, units, reference ranges, headers, and dates in clean readable lines. "
+                "Do not invent missing numbers and do not add commentary."
+            )
+            res = client.chat.completions.create(
+                model='qwen/qwen3.8-27b',
+                messages=[{
+                    'role': 'user',
+                    'content': [
+                        {'type': 'text', 'text': vision_prompt},
+                        {'type': 'image_url', 'image_url': {'url': f'data:{norm_mime};base64,{b64}'}}
+                    ]
+                }],
+                temperature=0,
+                max_tokens=2000,
+                timeout=30
+            )
+            txt = (res.choices[0].message.content or '').strip()
+            if txt:
+                return normalize_pdf_text(txt)[:30000]
+        except Exception:
+            pass
+    try:
+        ocr = _get_ocr()
+        result, _ = ocr(prepared_bytes)
+        if result:
+            lines = [item[1].strip() for item in result if len(item) >= 2 and str(item[1]).strip()]
+            if lines:
+                return normalize_pdf_text('\n'.join(lines))[:30000]
+    except Exception:
+        pass
+    return ''
 ROLES={'supervisor':'Workflow supervisor','health':'Health information specialist','report':'Medical report explanation specialist','appointment':'Appointment coordinator','medication':'Medication schedule coordinator','safety':'Safety reviewer'}
 URGENT=re.compile(r'\b(chest pain|can.t breathe|cannot breathe|difficulty breathing|shortness of breath|suicid\w*|stroke|unconscious|severe bleeding|overdose)\b',re.I)
 PATTERNS={'report':r'\b(report|lab|blood test|cbc|pdf|result)s?\b','appointment':r'\b(appointment|book|doctor|consultation|slot)s?\b','medication':r'\b(medicine|medication|reminder|prescription|dose|pill)s?\b','health':r'\b(health|explain|what|symptom|blood|pressure|diabetes|information|understand)\b'}

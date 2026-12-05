@@ -26,7 +26,9 @@ import {
   Sparkles,
   Cpu,
   Check,
-  AlertCircle
+  AlertCircle,
+  Image as ImageIcon,
+  Eye
 } from 'lucide-react';
 import './style.css';
 
@@ -34,7 +36,7 @@ type User = { id: number; name: string; email: string; role: string; specialty: 
 type Slot = { id: number; doctor: string; specialty: string; starts: string };
 type Appointment = Slot & { patient: string; status: string; notes: string; slot_id: number };
 type Doctor = { id: number; name: string; specialty: string; verified?: boolean };
-type Report = { id: number; name: string; created: string; preview: string };
+type Report = { id: number; name: string; created: string; preview: string; kind?: 'pdf' | 'image'; mime?: string };
 type Med = { id: number; name: string; instructions: string; time: string; timezone: string; taken: boolean; due: boolean };
 type ChatResult = {
   answer: string;
@@ -814,6 +816,39 @@ function FormattedAnswer({ text }: { text: string }) {
   return <div className="formatted-answer">{elements}</div>;
 }
 
+function ReportImagePreview({ reportId, name, onZoom }: { reportId: number; name: string; onZoom: (url: string, title: string) => void }) {
+  const [src, setSrc] = useState<string>('');
+  useEffect(() => {
+    let active = true;
+    let objUrl = '';
+    fetch(base + '/reports/' + reportId + '/download?inline=1', {
+      headers: { Authorization: 'Bearer ' + auth }
+    })
+      .then((res) => (res.ok ? res.blob() : null))
+      .then((blob) => {
+        if (blob && active) {
+          objUrl = URL.createObjectURL(blob);
+          setSrc(objUrl);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+      if (objUrl) URL.revokeObjectURL(objUrl);
+    };
+  }, [reportId]);
+
+  if (!src) return null;
+  return (
+    <div className="report-thumb-wrap" onClick={() => onZoom(src, name)} title="Click to view full report image">
+      <img src={src} alt={name} className="report-thumb" />
+      <span className="report-thumb-hint">
+        <Eye size={13} /> View full image
+      </span>
+    </div>
+  );
+}
+
 // Live Multi-Agent Swarm Visualizer Animation
 function AgentWorkflowAnimation({ busy }: { busy: boolean }) {
   const [activeStep, setActiveStep] = useState(0);
@@ -906,6 +941,9 @@ function App() {
   const [history, setHistory] = useState<{ question: string; result: ChatResult }[]>([]);
   const [pendingSlot, setPendingSlot] = useState<Slot | null>(null);
   const [notes, setNotes] = useState<Record<number, string>>({});
+  const [zoomedImage, setZoomedImage] = useState<{ url: string; title: string } | null>(null);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [uploadPreviewUrl, setUploadPreviewUrl] = useState<string>('');
 
   // Disease Library state
   const [diseaseSearch, setDiseaseSearch] = useState('');
@@ -1752,7 +1790,7 @@ function App() {
           <>
             <section className="panel">
               <h2>Upload a medical report</h2>
-              <p className="muted">Text-based PDF, up to 5 MB and 30 pages. Automatic character normalization active.</p>
+              <p className="muted">Upload a PDF or lab report image (PNG, JPG, WEBP, BMP, GIF), up to 10 MB. Text is automatically extracted via AI Vision &amp; OCR.</p>
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -1761,15 +1799,47 @@ function App() {
                   action(async () => {
                     await api('/reports', { method: 'POST', body: f });
                     form.reset();
-                  }, 'Report uploaded');
+                    setSelectedFile(null);
+                    if (uploadPreviewUrl) {
+                      URL.revokeObjectURL(uploadPreviewUrl);
+                      setUploadPreviewUrl('');
+                    }
+                  }, 'Report uploaded and processed');
                 }}
               >
                 <label className="upload">
-                  <Upload />
-                  <input type="file" name="file" accept="application/pdf" required />
+                  {selectedFile?.type.startsWith('image/') ? <ImageIcon /> : <Upload />}
+                  <div style={{ flex: 1 }}>
+                    <input
+                      type="file"
+                      name="file"
+                      accept="application/pdf,image/png,image/jpeg,image/webp,image/bmp,image/gif"
+                      required
+                      onChange={(e) => {
+                        const file = e.target.files?.[0] || null;
+                        setSelectedFile(file);
+                        if (uploadPreviewUrl) URL.revokeObjectURL(uploadPreviewUrl);
+                        if (file && file.type.startsWith('image/')) {
+                          setUploadPreviewUrl(URL.createObjectURL(file));
+                        } else {
+                          setUploadPreviewUrl('');
+                        }
+                      }}
+                    />
+                    <small style={{ marginTop: 4 }}>
+                      {selectedFile
+                        ? `Selected: ${selectedFile.name} (${(selectedFile.size / 1024).toFixed(1)} KB)`
+                        : 'Supports PDF documents and clear photos/screenshots of blood tests or lab reports'}
+                    </small>
+                  </div>
                 </label>
+                {uploadPreviewUrl && (
+                  <div className="upload-preview-box">
+                    <img src={uploadPreviewUrl} alt="Selected report preview" className="upload-preview-img" />
+                  </div>
+                )}
                 <button className="primary" disabled={busy}>
-                  Upload PDF
+                  {busy ? 'Extracting text & uploading…' : 'Upload Report'}
                 </button>
               </form>
             </section>
@@ -1777,16 +1847,24 @@ function App() {
             <section className="panel">
               <h2>Your reports</h2>
               {reports.length === 0 && <p className="muted">No reports uploaded.</p>}
-              {reports.map((r) => (
+              {reports.map((r) => {
+                const isImage = r.kind === 'image' || /\.(png|jpe?g|webp|bmp|gif)$/i.test(r.name);
+                return (
                 <div className="appointment" key={r.id}>
                   <div className="slot">
                     <div>
-                      <strong>{r.name}</strong>
+                      <div className="flex items-center gap-2">
+                        <strong>{r.name}</strong>
+                        <span className={`tag ${isImage ? 'tag-image' : ''}`}>{isImage ? 'IMAGE' : 'PDF'}</span>
+                      </div>
                       <small>{date(r.created)}</small>
                     </div>
-                    <FileText />
+                    {isImage ? <ImageIcon className="text-teal-700" /> : <FileText />}
                   </div>
-                  <p className="muted">{r.preview}</p>
+                  <div className="report-card-body">
+                    {isImage && <ReportImagePreview reportId={r.id} name={r.name} onZoom={(url, title) => setZoomedImage({ url, title })} />}
+                    <p className="muted" style={{ flex: 1 }}>{r.preview}</p>
+                  </div>
                   <div className="actions">
                     <button
                       className="outline"
@@ -1834,7 +1912,8 @@ function App() {
                     </button>
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </section>
           </>
         )}
@@ -1950,6 +2029,20 @@ function App() {
                 Confirm booking
               </button>
             </div>
+          </section>
+        </div>
+      )}
+
+      {zoomedImage && (
+        <div className="modal-overlay" role="presentation" onClick={() => setZoomedImage(null)}>
+          <section className="modal modal-image" role="dialog" aria-modal="true" aria-label={zoomedImage.title} onClick={(e) => e.stopPropagation()}>
+            <div className="slot" style={{ paddingTop: 0 }}>
+              <strong>{zoomedImage.title}</strong>
+              <button className="outline" onClick={() => setZoomedImage(null)} aria-label="Close image preview">
+                <X size={16} /> Close
+              </button>
+            </div>
+            <img src={zoomedImage.url} alt={zoomedImage.title} className="modal-zoom-img" />
           </section>
         </div>
       )}
